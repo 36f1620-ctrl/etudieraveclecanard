@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Daily Planner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-top: #fffbe0;
+      --bg-bottom: #fff3a1;
+      --bg-base: #fff8c4;
+      --text-brown: #5c3a21;
+      --text-muted: #8a6443;
+      --card-bg: rgba(255, 255, 255, 0.82);
+      --card-border: rgba(92, 58, 33, 0.14);
+      --accent-yellow: #ffe26a;
+      --accent-brown: #7a4b2a;
+      --accent-soft: #fff5c8;
+      --danger: #d15b4f;
+      --shadow: 0 6px 18px rgba(92, 58, 33, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg-base);
+      background-image: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      background-attachment: fixed;
+      color: var(--text-brown);
+      font-family: 'Gowun Dodum', sans-serif;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      padding: 16px 14px 48px;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 640px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .screen {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      width: 100%;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    h1, h2, h3, .font-title, button {
+      font-family: 'Jua', sans-serif;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+
+    .char-img {
+      display: block;
+      mix-blend-mode: multiply;
+      object-fit: contain;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .badge-date {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text-brown);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-family: 'Jua', sans-serif;
+      font-size: 1rem;
+      box-shadow: 0 3px 10px rgba(92, 58, 33, 0.06);
+    }
+
+    button {
+      border: none;
+      cursor: pointer;
+      color: var(--text-brown);
+      transition: transform 0.12s ease, opacity 0.15s ease, background-color 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 15px 20px;
+      border-radius: 18px;
+      background: var(--accent-brown);
+      color: #fffbe0;
+      font-size: 1.25rem;
+      letter-spacing: 0.3px;
+      box-shadow: 0 6px 14px rgba(92, 58, 33, 0.18);
+    }
+
+    .btn-soft {
+      background: var(--accent-soft);
+      border: 1px solid var(--card-border);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.95rem;
+      color: var(--text-brown);
+    }
+
+    .btn-add {
+      background: rgba(255, 226, 106, 0.65);
+      border: 1px dashed rgba(92, 58, 33, 0.3);
+      border-radius: 14px;
+      padding: 9px 14px;
+      font-size: 0.95rem;
+      color: var(--text-brown);
+      width: 100%;
+      margin-top: 4px;
+    }
+
+    .btn-add:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-del {
+      background: transparent;
+      color: var(--danger);
+      font-size: 1rem;
+      padding: 6px 8px;
+      border-radius: 10px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    input[type="text"],
+    input[type="date"],
+    input[type="time"],
+    input[type="month"] {
+      font-family: 'Gowun Dodum', sans-serif;
+      color: var(--text-brown);
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(92, 58, 33, 0.22);
+      border-radius: 12px;
+      padding: 9px 11px;
+      font-size: 0.98rem;
+      outline: none;
+      width: 100%;
+    }
+
+    input:focus {
+      border-color: var(--accent-brown);
+      box-shadow: 0 0 0 3px rgba(255, 226, 106, 0.55);
+    }
+
+    /* Intro Screen */
+    #intro-screen {
+      align-items: center;
+      padding-top: 10px;
+    }
+
+    .intro-hero {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+    }
+
+    .intro-img {
+      width: 240px;
+      height: 220px;
+      margin: 4px auto;
+    }
+
+    .dday-section {
+      width: 100%;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .section-title {
+      font-family: 'Jua', sans-serif;
+      font-size: 1.15rem;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dday-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .dday-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(255, 251, 224, 0.85);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+
+    .dday-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .dday-title {
+      font-weight: 700;
+      font-size: 0.98rem;
+      word-break: break-word;
+    }
+
+    .dday-date {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .dday-badge {
+      background: var(--accent-yellow);
+      color: var(--text-brown);
+      font-family: 'Jua', sans-serif;
+      font-size: 0.95rem;
+      padding: 5px 11px;
+      border-radius: 999px;
+      white-space: nowrap;
+      border: 1px solid rgba(92, 58, 33, 0.16);
+    }
+
+    .dday-form {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(92, 58, 33, 0.2);
+    }
+
+    .dday-form-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .dday-form-row > * {
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* Main Screen */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .quote-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .quote-img {
+      width: 88px;
+      height: 88px;
+      flex-shrink: 0;
+    }
+
+    .quote-text {
+      font-family: 'Gowun Dodum', sans-serif;
+      font-size: 1.04rem;
+      line-height: 1.5;
+      margin: 0;
+      word-break: break-word;
+    }
+
+    .media-card-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .media-thumb {
+      width: 68px;
+      height: 68px;
+      flex-shrink: 0;
+    }
+
+    .media-header-right {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .calc-pill {
+      display: inline-block;
+      margin-top: 5px;
+      background: var(--accent-soft);
+      border: 1px solid var(--card-border);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 0.9rem;
+      font-family: 'Jua', sans-serif;
+    }
+
+    .time-range-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .time-range-row > input[type="time"] {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .time-tilde {
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .meal-menu-wrap {
+      margin-top: 10px;
+    }
+
+    /* Study Section */
+    .subject-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .subject-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 251, 224, 0.72);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 7px 8px;
+    }
+
+    .btn-start-circle {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: var(--accent-yellow);
+      border: 1px solid rgba(92, 58, 33, 0.22);
+      font-size: 0.88rem;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .subject-name-input {
+      flex: 1.3;
+      min-width: 0;
+    }
+
+    .subject-time-input {
+      width: 96px;
+      flex-shrink: 0;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      padding: 8px 6px !important;
+      font-size: 0.92rem !important;
+    }
+
+    .total-study-box {
+      background: var(--accent-yellow);
+      border: 1px solid rgba(92, 58, 33, 0.22);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .total-study-label {
+      font-family: 'Jua', sans-serif;
+      font-size: 1.15rem;
+    }
+
+    .total-study-value {
+      font-family: 'Jua', sans-serif;
+      font-size: 1.45rem;
+    }
+
+    /* Study Timer Screen */
+    #study-screen {
+      align-items: center;
+      text-align: center;
+      padding-top: 12px;
+    }
+
+    .study-subject-heading {
+      font-size: 1.5rem;
+      margin: 6px 0 0;
+      word-break: break-word;
+    }
+
+    .study-char-img {
+      width: 250px;
+      height: 250px;
+      margin: 8px auto;
+      cursor: pointer;
+    }
+
+    .stopwatch-display {
+      font-family: 'Jua', sans-serif;
+      font-size: 2.6rem;
+      letter-spacing: 2px;
+      font-variant-numeric: tabular-nums;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 14px 24px;
+      box-shadow: var(--shadow);
+      width: 100%;
+    }
+
+    /* Monthly Screen */
+    .month-picker-card {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .month-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .day-record-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .day-record-title {
+      font-family: 'Jua', sans-serif;
+      font-size: 1.15rem;
+      padding-bottom: 6px;
+      border-bottom: 1px dashed rgba(92, 58, 33, 0.2);
+    }
+
+    .day-record-line {
+      font-size: 0.96rem;
+      line-height: 1.45;
+      word-break: break-word;
+    }
+
+    .subject-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .subject-chip {
+      background: var(--accent-soft);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 4px 9px;
+      font-size: 0.86rem;
+    }
+
+    .empty-msg {
+      text-align: center;
+      color: var(--text-muted);
+      padding: 24px 12px;
+      font-size: 0.98rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- ① 인트로 화면 -->
+    <section id="intro-screen" class="screen active">
+      <div class="intro-hero card">
+        <div id="intro-date-badge" class="badge-date"></div>
+        <img id="intro-character" src="duck5.jpg" alt="Intro character" class="char-img intro-img" />
+      </div>
+
+      <div class="card dday-section">
+        <div class="section-head">
+          <h2 class="section-title">D-Day</h2>
+          <span id="dday-count" class="dday-date">0 / 3</span>
+        </div>
+        <div id="dday-list" class="dday-list"></div>
+        <div id="dday-form" class="dday-form">
+          <input type="text" id="dday-title-input" placeholder="D-Day 제목" maxlength="40" />
+          <div class="dday-form-row">
+            <input type="date" id="dday-date-input" />
+            <button type="button" id="dday-add-btn" class="btn-soft">추가</button>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" id="start-main-btn" class="btn-primary">C’est parti !</button>
+    </section>
+
+    <!-- ② 메인 화면 -->
+    <section id="main-screen" class="screen">
+      <div class="top-bar">
+        <button type="button" id="to-intro-btn" class="btn-soft">← Intro</button>
+        <button type="button" id="to-monthly-btn" class="badge-date"></button>
+      </div>
+
+      <!-- 1. 오늘의 프랑스어 문구 카드 -->
+      <div class="card quote-card">
+        <img src="duck6.jpg" alt="Quote character" class="char-img quote-img" />
+        <p id="french-quote-text" class="quote-text"></p>
+      </div>
+
+      <!-- 2. 수면 기록 카드 -->
+      <div class="card">
+        <div class="media-card-header">
+          <img src="duck2.jpg" alt="Sleep character" class="char-img media-thumb" />
+          <div class="media-header-right">
+            <h2 class="section-title">수면 기록</h2>
+            <div id="sleep-duration-badge" class="calc-pill">총 수면: 0시간 0분</div>
+          </div>
+        </div>
+        <div class="time-range-row">
+          <input type="time" id="sleep-start-input" aria-label="취침 시간" />
+          <span class="time-tilde">~</span>
+          <input type="time" id="sleep-end-input" aria-label="기상 시간" />
+        </div>
+      </div>
+
+      <!-- 3. 공부 1 섹션 -->
+      <div class="card" id="study-section-1">
+        <div class="section-head">
+          <h2 class="section-title">공부 1</h2>
+          <span id="study-subtotal-1" class="calc-pill">0시간 0분</span>
+        </div>
+        <div id="subject-list-1" class="subject-list"></div>
+        <button type="button" id="add-subject-1" class="btn-add">+ 과목 추가</button>
+      </div>
+
+      <!-- 4. 점심 식사 카드 -->
+      <div class="card">
+        <div class="media-card-header">
+          <img src="duck3.jpg" alt="Lunch character" class="char-img media-thumb" />
+          <div class="media-header-right">
+            <h2 class="section-title">점심 식사</h2>
+            <div id="lunch-duration-badge" class="calc-pill">총 0분</div>
+          </div>
+        </div>
+        <div class="time-range-row">
+          <input type="time" id="lunch-start-input" aria-label="점심 시작 시간" />
+          <span class="time-tilde">~</span>
+          <input type="time" id="lunch-end-input" aria-label="점심 끝 시간" />
+        </div>
+        <div class="meal-menu-wrap">
+          <input type="text" id="lunch-menu-input" placeholder="점심 메뉴 입력" maxlength="80" />
+        </div>
+      </div>
+
+      <!-- 5. 공부 2 섹션 -->
+      <div class="card" id="study-section-2">
+        <div class="section-head">
+          <h2 class="section-title">공부 2</h2>
+          <span id="study-subtotal-2" class="calc-pill">0시간 0분</span>
+        </div>
+        <div id="subject-list-2" class="subject-list"></div>
+        <button type="button" id="add-subject-2" class="btn-add">+ 과목 추가</button>
+      </div>
+
+      <!-- 6. 저녁 식사 카드 -->
+      <div class="card">
+        <div class="media-card-header">
+          <img src="duck4.jpg" alt="Dinner character" class="char-img media-thumb" />
+          <div class="media-header-right">
+            <h2 class="section-title">저녁 식사</h2>
+            <div id="dinner-duration-badge" class="calc-pill">총 0분</div>
+          </div>
+        </div>
+        <div class="time-range-row">
+          <input type="time" id="dinner-start-input" aria-label="저녁 시작 시간" />
+          <span class="time-tilde">~</span>
+          <input type="time" id="dinner-end-input" aria-label="저녁 끝 시간" />
+        </div>
+        <div class="meal-menu-wrap">
+          <input type="text" id="dinner-menu-input" placeholder="저녁 메뉴 입력" maxlength="80" />
+        </div>
+      </div>
+
+      <!-- 7. 공부 3 섹션 -->
+      <div class="card" id="study-section-3">
+        <div class="section-head">
+          <h2 class="section-title">공부 3</h2>
+          <span id="study-subtotal-3" class="calc-pill">0시간 0분</span>
+        </div>
+        <div id="subject-list-3" class="subject-list"></div>
+        <button type="button" id="add-subject-3" class="btn-add">+ 과목 추가</button>
+      </div>
+
+      <!-- 8. 오늘 총 공부시간 박스 -->
+      <div class="total-study-box">
+        <span class="total-study-label">오늘 총 공부시간</span>
+        <span id="total-study-time" class="total-study-value">0시간 0분</span>
+      </div>
+    </section>
+
+    <!-- ③ 공부 타이머 화면 -->
+    <section id="study-screen" class="screen">
+      <div class="card" style="width:100%;">
+        <div class="section-head" style="margin-bottom:4px;">
+          <span class="calc-pill" id="study-block-label">공부 1</span>
+        </div>
+        <h1 id="study-subject-heading" class="study-subject-heading">과목명</h1>
+        <img id="study-character-btn" src="duck1.jpg" alt="Study timer character" class="char-img study-char-img" />
+        <div id="stopwatch-display" class="stopwatch-display">00:00:00</div>
+      </div>
+    </section>
+
+    <!-- ④ 월별 기록 화면 -->
+    <section id="monthly-screen" class="screen">
+      <div class="top-bar">
+        <button type="button" id="to-main-from-monthly-btn" class="btn-soft">← 메인으로</button>
+        <div id="monthly-title-badge" class="badge-date"></div>
+      </div>
+
+      <div class="card month-picker-card">
+        <label for="month-select-input" class="section-title">조회할 월 선택</label>
+        <input type="month" id="month-select-input" />
+      </div>
+
+      <div id="monthly-records-list" class="month-list"></div>
+    </section>
+  </div>
+
+  <script>
+    const DDAY_STORAGE_KEY = 'ppp_ddays_v1';
+    const DAILY_PREFIX = 'ppp_daily_';
+
+    const FRENCH_QUOTES = [
+      'Petit à petit, l’oiseau fait son nid.',
+      'Il n’est jamais trop tard pour bien faire.',
+      'Qui veut aller loin ménage sa monture.',
+      'Après la pluie vient le beau temps.',
+      'C’est en forgeant qu’on devient forgeron.',
+      'Vouloir, c’est pouvoir.',
+      'Chaque jour est une nouvelle chance.',
+      'Le succès appartient à ceux qui persévèrent.',
+      'Doucement mais sûrement, on arrive au but.',
+      'Les petits pas mènent aux grands voyages.',
+      'Croire en soi est déjà la moitié du chemin.',
+      'La curiosité est le moteur de l’apprentissage.',
+      'Prends le temps de respirer et d’avancer.',
+      'Rien n’est impossible quand on reste patient.',
+      'Un esprit calme trouve toujours une solution.'
+    ];
+
+    function escapeHTML(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getKSTParts(date = new Date()) {
+      const formatter = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Seoul',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+      });
+      const parts = formatter.formatToParts(date);
+      const map = {};
+      for (const p of parts) {
+        map[p.type] = p.value;
+      }
+      return {
+        year: map.year,
+        month: map.month,
+        day: map.day,
+        ymd: `${map.year}-${map.month}-${map.day}`,
+        ym: `${map.year}-${map.month}`
+      };
+    }
+
+    function ymdToUTCDate(ymd) {
+      const [y, m, d] = ymd.split('-').map(Number);
+      return new Date(Date.UTC(y, m - 1, d));
+    }
+
+    function formatFrenchDate(ymd) {
+      const dt = ymdToUTCDate(ymd);
+      return new Intl.DateTimeFormat('fr-FR', {
+        timeZone: 'UTC',
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      }).format(dt);
+    }
+
+    function formatFrenchMonth(ym) {
+      const [y, m] = ym.split('-').map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, 1));
+      return new Intl.DateTimeFormat('fr-FR', {
+        timeZone: 'UTC',
+        month: 'long',
+        year: 'numeric'
+      }).format(dt);
+    }
+
+    function getDailyFrenchQuote(ymd) {
+      const dayNumber = Math.floor(ymdToUTCDate(ymd).getTime() / 86400000);
+      const idx = ((dayNumber % FRENCH_QUOTES.length) + FRENCH_QUOTES.length) % FRENCH_QUOTES.length;
+      return FRENCH_QUOTES[idx];
+    }
+
+    function createDefaultSubject() {
+      return {
+        id: 'sub_' + Math.random().toString(36).slice(2, 10),
+        name: '',
+        seconds: 0
+      };
+    }
+
+    function createDefaultDailyRecord(ymd) {
+      return {
+        date: ymd,
+        sleep: { start: '', end: '' },
+        study: {
+          1: [createDefaultSubject()],
+          2: [createDefaultSubject()],
+          3: [createDefaultSubject()]
+        },
+        lunch: { start: '', end: '', menu: '' },
+        dinner: { start: '', end: '', menu: '' }
+      };
+    }
+
+    function normalizeDailyRecord(raw, ymd) {
+      const base = createDefaultDailyRecord(ymd);
+      if (!raw || typeof raw !== 'object') return base;
+
+      base.sleep.start = typeof raw.sleep?.start === 'string' ? raw.sleep.start : '';
+      base.sleep.end = typeof raw.sleep?.end === 'string' ? raw.sleep.end : '';
+
+      base.lunch.start = typeof raw.lunch?.start === 'string' ? raw.lunch.start : '';
+      base.lunch.end = typeof raw.lunch?.end === 'string' ? raw.lunch.end : '';
+      base.lunch.menu = typeof raw.lunch?.menu === 'string' ? raw.lunch.menu : '';
+
+      base.dinner.start = typeof raw.dinner?.start === 'string' ? raw.dinner.start : '';
+      base.dinner.end = typeof raw.dinner?.end === 'string' ? raw.dinner.end : '';
+      base.dinner.menu = typeof raw.dinner?.menu === 'string' ? raw.dinner.menu : '';
+
+      for (const sec of [1, 2, 3]) {
+        const list = Array.isArray(raw.study?.[sec]) ? raw.study[sec] : [];
+        const cleaned = list.slice(0, 3).map(item => ({
+          id: typeof item?.id === 'string' && item.id ? item.id : ('sub_' + Math.random().toString(36).slice(2, 10)),
+          name: typeof item?.name === 'string' ? item.name : '',
+          seconds: Number.isFinite(Number(item?.seconds)) && Number(item.seconds) >= 0 ? Math.floor(Number(item.seconds)) : 0
+        }));
+        base.study[sec] = cleaned.length > 0 ? cleaned : [createDefaultSubject()];
+      }
+      return base;
+    }
+
+    function loadDailyRecord(ymd) {
+      try {
+        const rawStr = localStorage.getItem(DAILY_PREFIX + ymd);
+        if (!rawStr) return createDefaultDailyRecord(ymd);
+        return normalizeDailyRecord(JSON.parse(rawStr), ymd);
+      } catch (e) {
+        return createDefaultDailyRecord(ymd);
+      }
+    }
+
+    function saveDailyRecord(record) {
+      try {
+        localStorage.setItem(DAILY_PREFIX + record.date, JSON.stringify(record));
+      } catch (e) {
+        // storage quota or unavailable
+      }
+    }
+
+    function loadDDays() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(DDAY_STORAGE_KEY) || '[]');
+        if (!Array.isArray(raw)) return [];
+        return raw
+          .slice(0, 3)
+          .filter(item => item && typeof item.title === 'string' && typeof item.date === 'string')
+          .map(item => ({
+            id: typeof item.id === 'string' ? item.id : ('dd_' + Math.random().toString(36).slice(2, 10)),
+            title: item.title,
+            date: item.date
+          }));
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveDDays(list) {
+      try {
+        localStorage.setItem(DDAY_STORAGE_KEY, JSON.stringify(list.slice(0, 3)));
+      } catch (e) {
+        // ignore
+      }
+    }
+
+    function computeDDayBadge(targetYmd, todayYmd) {
+      if (!targetYmd) return 'D-Day';
+      const diffMs = ymdToUTCDate(targetYmd).getTime() - ymdToUTCDate(todayYmd).getTime();
+      const diffDays = Math.round(diffMs / 86400000);
+      if (diffDays === 0) return 'D-Day';
+      if (diffDays > 0) return `D-${diffDays}`;
+      return `D+${Math.abs(diffDays)}`;
+    }
+
+    function parseHHMMToMinutes(hhmm) {
+      if (!hhmm || typeof hhmm !== 'string' || !/^\d{2}:\d{2}$/.test(hhmm)) return null;
+      const [h, m] = hhmm.split(':').map(Number);
+      if (h < 0 || h > 23 || m < 0 || m > 59) return null;
+      return h * 60 + m;
+    }
+
+    function calcSleepMinutes(startStr, endStr) {
+      const s = parseHHMMToMinutes(startStr);
+      const e = parseHHMMToMinutes(endStr);
+      if (s === null || e === null) return 0;
+      let diff = e - s;
+      if (diff < 0) diff += 24 * 60;
+      return diff;
+    }
+
+    function calcSameDayMinutes(startStr, endStr) {
+      const s = parseHHMMToMinutes(startStr);
+      const e = parseHHMMToMinutes(endStr);
+      if (s === null || e === null) return 0;
+      return Math.max(0, e - s);
+    }
+
+    function formatHoursMinutes(totalSeconds) {
+      const totalMins = Math.floor(Math.max(0, totalSeconds) / 60);
+      const h = Math.floor(totalMins / 60);
+      const m = totalMins % 60;
+      return `${h}시간 ${m}분`;
+    }
+
+    function formatMealDuration(minutes) {
+      const mins = Math.max(0, Math.floor(minutes));
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      if (h > 0) return `총 ${h}시간 ${m}분`;
+      return `총 ${m}분`;
+    }
+
+    function formatHMS(totalSeconds) {
+      const sec = Math.max(0, Math.floor(totalSeconds));
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      return [h, m, s].map(v => String(v).padStart(2, '0')).join(':');
+    }
+
+    function parseEditableStudyTime(rawInput, fallbackSeconds) {
+      const trimmed = String(rawInput ?? '').trim();
+      if (!trimmed) return 0;
+
+      if (/^\d{1,3}:\d{1,2}:\d{1,2}$/.test(trimmed)) {
+        const [h, m, s] = trimmed.split(':').map(Number);
+        if (m < 60 && s < 60) return h * 3600 + m * 60 + s;
+      }
+
+      if (/^\d{1,3}:\d{1,2}$/.test(trimmed)) {
+        const [m, s] = trimmed.split(':').map(Number);
+        if (s < 60) return m * 60 + s;
+      }
+
+      if (/^\d+(\.\d+)?$/.test(trimmed)) {
+        const mins = parseFloat(trimmed);
+        if (Number.isFinite(mins) && mins >= 0) {
+          return Math.round(mins * 60);
+        }
+      }
+
+      return fallbackSeconds;
+    }
+
+    const todayInfo = getKSTParts();
+    let currentRecord = loadDailyRecord(todayInfo.ymd);
+    let ddays = loadDDays();
+
+    let activeTimer = {
+      section: null,
+      subjectId: null,
+      startEpochMs: 0,
+      baseSeconds: 0,
+      intervalId: null
+    };
+
+    const screens = {
+      intro: document.getElementById('intro-screen'),
+      main: document.getElementById('main-screen'),
+      study: document.getElementById('study-screen'),
+      monthly: document.getElementById('monthly-screen')
+    };
+
+    function showScreen(name) {
+      Object.values(screens).forEach(el => el.classList.remove('active'));
+      if (screens[name]) screens[name].classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function initIntroScreen() {
+      document.getElementById('intro-date-badge').textContent = formatFrenchDate(todayInfo.ymd);
+      renderDDays();
+    }
+
+    function renderDDays() {
+      const listEl = document.getElementById('dday-list');
+      const countEl = document.getElementById('dday-count');
+      const formEl = document.getElementById('dday-form');
+      const addBtn = document.getElementById('dday-add-btn');
+
+      countEl.textContent = `${ddays.length} / 3`;
+      formEl.style.display = ddays.length >= 3 ? 'none' : 'flex';
+      addBtn.disabled = ddays.length >= 3;
+
+      if (ddays.length === 0) {
+        listEl.innerHTML = '';
+        return;
+      }
+
+      listEl.innerHTML = ddays.map(item => {
+        const badgeText = computeDDayBadge(item.date, todayInfo.ymd);
+        return `
+          <div class="dday-item">
+            <div class="dday-info">
+              <div class="dday-title">${escapeHTML(item.title)}</div>
+              <div class="dday-date">${escapeHTML(item.date)}</div>
+            </div>
+            <span class="dday-badge">${escapeHTML(badgeText)}</span>
+            <button type="button" class="btn-del" data-dday-id="${escapeHTML(item.id)}" aria-label="삭제">✕</button>
+          </div>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('[data-dday-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-dday-id');
+          ddays = ddays.filter(d => d.id !== id);
+          saveDDays(ddays);
+          renderDDays();
+        });
+      });
+    }
+
+    document.getElementById('dday-add-btn').addEventListener('click', () => {
+      if (ddays.length >= 3) return;
+      const titleInput = document.getElementById('dday-title-input');
+      const dateInput = document.getElementById('dday-date-input');
+      const title = titleInput.value.trim();
+      const date = dateInput.value;
+      if (!title || !date) return;
+
+      ddays.push({
+        id: 'dd_' + Math.random().toString(36).slice(2, 10),
+        title,
+        date
+      });
+      saveDDays(ddays);
+      titleInput.value = '';
+      dateInput.value = '';
+      renderDDays();
+    });
+
+    document.getElementById('start-main-btn').addEventListener('click', () => {
+      currentRecord = loadDailyRecord(todayInfo.ymd);
+      renderMainScreen();
+      showScreen('main');
+    });
+
+    function renderMainScreen() {
+      document.getElementById('to-monthly-btn').textContent = formatFrenchDate(todayInfo.ymd);
+      document.getElementById('french-quote-text').textContent = getDailyFrenchQuote(todayInfo.ymd);
+
+      const sleepStartEl = document.getElementById('sleep-start-input');
+      const sleepEndEl = document.getElementById('sleep-end-input');
+      sleepStartEl.value = currentRecord.sleep.start;
+      sleepEndEl.value = currentRecord.sleep.end;
+      updateSleepDisplay();
+
+      const lunchStartEl = document.getElementById('lunch-start-input');
+      const lunchEndEl = document.getElementById('lunch-end-input');
+      const lunchMenuEl = document.getElementById('lunch-menu-input');
+      lunchStartEl.value = currentRecord.lunch.start;
+      lunchEndEl.value = currentRecord.lunch.end;
+      lunchMenuEl.value = currentRecord.lunch.menu;
+      updateLunchDisplay();
+
+      const dinnerStartEl = document.getElementById('dinner-start-input');
+      const dinnerEndEl = document.getElementById('dinner-end-input');
+      const dinnerMenuEl = document.getElementById('dinner-menu-input');
+      dinnerStartEl.value = currentRecord.dinner.start;
+      dinnerEndEl.value = currentRecord.dinner.end;
+      dinnerMenuEl.value = currentRecord.dinner.menu;
+      updateDinnerDisplay();
+
+      for (const sec of [1, 2, 3]) {
+        renderStudySection(sec);
+      }
+      updateTotalStudyDisplay();
+    }
+
+    function updateSleepDisplay() {
+      const mins = calcSleepMinutes(currentRecord.sleep.start, currentRecord.sleep.end);
+      document.getElementById('sleep-duration-badge').textContent = `총 수면: ${formatHoursMinutes(mins * 60)}`;
+    }
+
+    function updateLunchDisplay() {
+      const mins = calcSameDayMinutes(currentRecord.lunch.start, currentRecord.lunch.end);
+      document.getElementById('lunch-duration-badge').textContent = formatMealDuration(mins);
+    }
+
+    function updateDinnerDisplay() {
+      const mins = calcSameDayMinutes(currentRecord.dinner.start, currentRecord.dinner.end);
+      document.getElementById('dinner-duration-badge').textContent = formatMealDuration(mins);
+    }
+
+    function getSectionSeconds(sec) {
+      return (currentRecord.study[sec] || []).reduce((acc, s) => acc + (s.seconds || 0), 0);
+    }
+
+    function updateTotalStudyDisplay() {
+      for (const sec of [1, 2, 3]) {
+        const secTotal = getSectionSeconds(sec);
+        document.getElementById(`study-subtotal-${sec}`).textContent = formatHoursMinutes(secTotal);
+      }
+      const grandTotal = getSectionSeconds(1) + getSectionSeconds(2) + getSectionSeconds(3);
+      document.getElementById('total-study-time').textContent = formatHoursMinutes(grandTotal);
+    }
+
+    function renderStudySection(sec) {
+      const listEl = document.getElementById(`subject-list-${sec}`);
+      const addBtn = document.getElementById(`add-subject-${sec}`);
+      const subjects = currentRecord.study[sec];
+
+      addBtn.disabled = subjects.length >= 3;
+
+      listEl.innerHTML = subjects.map(sub => {
+        const canDelete = subjects.length > 1;
+        return `
+          <div class="subject-row" data-sub-id="${escapeHTML(sub.id)}">
+            <button type="button" class="btn-start-circle" data-action="start" data-sub-id="${escapeHTML(sub.id)}">시작</button>
+            <input type="text" class="subject-name-input" data-action="name" data-sub-id="${escapeHTML(sub.id)}" value="${escapeHTML(sub.name)}" placeholder="과목 입력" maxlength="40" />
+            <input type="text" class="subject-time-input" data-action="time" data-sub-id="${escapeHTML(sub.id)}" value="${escapeHTML(formatHMS(sub.seconds))}" aria-label="누적 공부 시간" />
+            ${canDelete ? `<button type="button" class="btn-del" data-action="delete" data-sub-id="${escapeHTML(sub.id)}" aria-label="과목 삭제">✕</button>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('[data-action="start"]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const subId = btn.getAttribute('data-sub-id');
+          openStudyTimer(sec, subId);
+        });
+      });
+
+      listEl.querySelectorAll('[data-action="name"]').forEach(input => {
+        input.addEventListener('input', () => {
+          const subId = input.getAttribute('data-sub-id');
+          const target = currentRecord.study[sec].find(s => s.id === subId);
+          if (target) {
+            target.name = input.value;
+            saveDailyRecord(currentRecord);
+          }
+        });
+      });
+
+      listEl.querySelectorAll('[data-action="time"]').forEach(input => {
+        input.addEventListener('change', () => {
+          const subId = input.getAttribute('data-sub-id');
+          const target = currentRecord.study[sec].find(s => s.id === subId);
+          if (target) {
+            const parsed = parseEditableStudyTime(input.value, target.seconds);
+            target.seconds = parsed;
+            input.value = formatHMS(target.seconds);
+            saveDailyRecord(currentRecord);
+            updateTotalStudyDisplay();
+          }
+        });
+      });
+
+      listEl.querySelectorAll('[data-action="delete"]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (currentRecord.study[sec].length <= 1) return;
+          const subId = btn.getAttribute('data-sub-id');
+          currentRecord.study[sec] = currentRecord.study[sec].filter(s => s.id !== subId);
+          saveDailyRecord(currentRecord);
+          renderStudySection(sec);
+          updateTotalStudyDisplay();
+        });
+      });
+    }
+
+    for (const sec of [1, 2, 3]) {
+      document.getElementById(`add-subject-${sec}`).addEventListener('click', () => {
+        if (currentRecord.study[sec].length >= 3) return;
+        currentRecord.study[sec].push(createDefaultSubject());
+        saveDailyRecord(currentRecord);
+        renderStudySection(sec);
+        updateTotalStudyDisplay();
+      });
+    }
+
+    document.getElementById('sleep-start-input').addEventListener('input', e => {
+      currentRecord.sleep.start = e.target.value;
+      saveDailyRecord(currentRecord);
+      updateSleepDisplay();
+    });
+
+    document.getElementById('sleep-end-input').addEventListener('input', e => {
+      currentRecord.sleep.end = e.target.value;
+      saveDailyRecord(currentRecord);
+      updateSleepDisplay();
+    });
+
+    document.getElementById('lunch-start-input').addEventListener('input', e => {
+      currentRecord.lunch.start = e.target.value;
+      saveDailyRecord(currentRecord);
+      updateLunchDisplay();
+    });
+
+    document.getElementById('lunch-end-input').addEventListener('input', e => {
+      currentRecord.lunch.end = e.target.value;
+      saveDailyRecord(currentRecord);
+      updateLunchDisplay();
+    });
+
+    document.getElementById('lunch-menu-input').addEventListener('input', e => {
+      currentRecord.lunch.menu = e.target.value;
+      saveDailyRecord(currentRecord);
+    });
+
+    document.getElementById('dinner-start-input').addEventListener('input', e => {
+      currentRecord.dinner.start = e.target.value;
+      saveDailyRecord(currentRecord);
+      updateDinnerDisplay();
+    });
+
+    document.getElementById('dinner-end-input').addEventListener('input', e => {
+      currentRecord.dinner.end = e.target.value;
+      saveDailyRecord(currentRecord);
+      updateDinnerDisplay();
+    });
+
+    document.getElementById('dinner-menu-input').addEventListener('input', e => {
+      currentRecord.dinner.menu = e.target.value;
+      saveDailyRecord(currentRecord);
+    });
+
+    document.getElementById('to-intro-btn').addEventListener('click', () => {
+      initIntroScreen();
+      showScreen('intro');
+    });
+
+    // ③ 공부 타이머 화면
+    function getElapsedStopwatchSeconds() {
+      if (!activeTimer.startEpochMs) return activeTimer.baseSeconds;
+      const elapsed = Math.floor((Date.now() - activeTimer.startEpochMs) / 1000);
+      return activeTimer.baseSeconds + Math.max(0, elapsed);
+    }
+
+    function updateStopwatchLabel() {
+      document.getElementById('stopwatch-display').textContent = formatHMS(getElapsedStopwatchSeconds());
+    }
+
+    function openStudyTimer(sec, subId) {
+      const target = currentRecord.study[sec]?.find(s => s.id === subId);
+      if (!target) return;
+
+      if (activeTimer.intervalId) {
+        clearInterval(activeTimer.intervalId);
+        activeTimer.intervalId = null;
+      }
+
+      const displayTitle = target.name.trim() ? target.name.trim() : '과목 미입력';
+      document.getElementById('study-block-label').textContent = `공부 ${sec}`;
+      document.getElementById('study-subject-heading').textContent = displayTitle;
+
+      activeTimer = {
+        section: sec,
+        subjectId: subId,
+        startEpochMs: Date.now(),
+        baseSeconds: target.seconds || 0,
+        intervalId: setInterval(updateStopwatchLabel, 250)
+      };
+
+      updateStopwatchLabel();
+      showScreen('study');
+    }
+
+    function stopAndSaveStudyTimer() {
+      const finalSeconds = getElapsedStopwatchSeconds();
+      if (activeTimer.intervalId) {
+        clearInterval(activeTimer.intervalId);
+        activeTimer.intervalId = null;
+      }
+
+      if (activeTimer.section !== null && activeTimer.subjectId) {
+        const target = currentRecord.study[activeTimer.section]?.find(s => s.id === activeTimer.subjectId);
+        if (target) {
+          target.seconds = finalSeconds;
+          saveDailyRecord(currentRecord);
+        }
+      }
+
+      activeTimer = {
+        section: null,
+        subjectId: null,
+        startEpochMs: 0,
+        baseSeconds: 0,
+        intervalId: null
+      };
+
+      renderMainScreen();
+      showScreen('main');
+    }
+
+    document.getElementById('study-character-btn').addEventListener('click', stopAndSaveStudyTimer);
+
+    // ④ 월별 기록 화면
+    const monthSelectInput = document.getElementById('month-select-input');
+
+    document.getElementById('to-monthly-btn').addEventListener('click', () => {
+      monthSelectInput.value = todayInfo.ym;
+      renderMonthlyRecords(todayInfo.ym);
+      showScreen('monthly');
+    });
+
+    document.getElementById('to-main-from-monthly-btn').addEventListener('click', () => {
+      currentRecord = loadDailyRecord(todayInfo.ymd);
+      renderMainScreen();
+      showScreen('main');
+    });
+
+    monthSelectInput.addEventListener('change', () => {
+      const ym = monthSelectInput.value || todayInfo.ym;
+      renderMonthlyRecords(ym);
+    });
+
+    function collectRecordsForMonth(ym) {
+      const prefix = DAILY_PREFIX + ym + '-';
+      const results = [];
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const key = localStorage.key(i);
+          if (key && key.startsWith(prefix)) {
+            const ymd = key.slice(DAILY_PREFIX.length);
+            if (/^\d{4}-\d{2}-\d{2}$/.test(ymd)) {
+              const raw = JSON.parse(localStorage.getItem(key) || 'null');
+              results.push(normalizeDailyRecord(raw, ymd));
+            }
+          }
+        }
+      } catch (e) {
+        // ignore
+      }
+      results.sort((a, b) => b.date.localeCompare(a.date));
+      return results;
+    }
+
+    function renderMonthlyRecords(ym) {
+      document.getElementById('monthly-title-badge').textContent = formatFrenchMonth(ym);
+      const listEl = document.getElementById('monthly-records-list');
+      const records = collectRecordsForMonth(ym);
+
+      if (records.length === 0) {
+        listEl.innerHTML = '<div class="card empty-msg">선택한 월에 저장된 기록이 없습니다.</div>';
+        return;
+      }
+
+      listEl.innerHTML = records.map(rec => {
+        const sleepMins = calcSleepMinutes(rec.sleep.start, rec.sleep.end);
+        const sleepRangeText = (rec.sleep.start || rec.sleep.end)
+          ? ` (${escapeHTML(rec.sleep.start || '--:--')} ~ ${escapeHTML(rec.sleep.end || '--:--')})`
+          : '';
+
+        const allSubjects = [];
+        for (const sec of [1, 2, 3]) {
+          for (const sub of rec.study[sec]) {
+            allSubjects.push({
+              sec,
+              name: sub.name.trim() || '과목 미입력',
+              seconds: sub.seconds || 0
+            });
+          }
+        }
+        const totalStudySec = allSubjects.reduce((acc, item) => acc + item.seconds, 0);
+
+        const chipsHtml = allSubjects.map(item =>
+          `<span class="subject-chip">${escapeHTML(item.name)}: ${escapeHTML(formatHoursMinutes(item.seconds))}</span>`
+        ).join('');
+
+        const lunchMins = calcSameDayMinutes(rec.lunch.start, rec.lunch.end);
+        const lunchRange = (rec.lunch.start || rec.lunch.end)
+          ? `${escapeHTML(rec.lunch.start || '--:--')} ~ ${escapeHTML(rec.lunch.end || '--:--')}, ${escapeHTML(formatMealDuration(lunchMins))}`
+          : escapeHTML(formatMealDuration(lunchMins));
+        const lunchMenuText = rec.lunch.menu.trim() ? escapeHTML(rec.lunch.menu.trim()) : '메뉴 미입력';
+
+        const dinnerMins = calcSameDayMinutes(rec.dinner.start, rec.dinner.end);
+        const dinnerRange = (rec.dinner.start || rec.dinner.end)
+          ? `${escapeHTML(rec.dinner.start || '--:--')} ~ ${escapeHTML(rec.dinner.end || '--:--')}, ${escapeHTML(formatMealDuration(dinnerMins))}`
+          : escapeHTML(formatMealDuration(dinnerMins));
+        const dinnerMenuText = rec.dinner.menu.trim() ? escapeHTML(rec.dinner.menu.trim()) : '메뉴 미입력';
+
+        return `
+          <div class="day-record-card">
+            <div class="day-record-title">${escapeHTML(formatFrenchDate(rec.date))}</div>
+            <div class="day-record-line"><strong>총 수면 시간:</strong> ${escapeHTML(formatHoursMinutes(sleepMins * 60))}${sleepRangeText}</div>
+            <div class="day-record-line">
+              <strong>총 공부 시간:</strong> ${escapeHTML(formatHoursMinutes(totalStudySec))}
+              <div class="subject-chips">${chipsHtml}</div>
+            </div>
+            <div class="day-record-line"><strong>점심:</strong> ${lunchMenuText} (${lunchRange})</div>
+            <div class="day-record-line"><strong>저녁:</strong> ${dinnerMenuText} (${dinnerRange})</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    initIntroScreen();
+  </script>
+</body>
+</html>
